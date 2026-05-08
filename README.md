@@ -1,97 +1,204 @@
-# 🧠 TradeMind AI: Multi-Agent Financial Intelligence
-
-TradeMind AI is a professional-grade, multi-agent financial decision system built to run locally and autonomously via the **OpenClaw** framework. It simulates a Wall Street trading desk by coordinating specialized AI agents to analyze stocks through news sentiment, technical indicators, and fundamental metrics.
-
----
-
-## 🚀 Key Features
-
-*   **🕵️ Multi-Agent Orchestration**: Five distinct agents (Fundamental, Technical, Sentiment, Risk, Execution) collaborate on every trade decision.
-*   **🌐 Real-Time Web News Scraper**: Custom scraper fetches headlines from Google News, Yahoo Finance, and Finviz in parallel—no expensive API keys required.
-*   **🤖 Local Intelligence**: Powered by **Ollama (phi3:mini)** and **FinBERT**. All analysis stays 100% private on your hardware.
-*   **🛡️ Autonomous Risk Guardrails**: Built-in Value-at-Risk (VaR) calculations and hard-coded volatility vetoes to protect your capital.
-*   **⚖️ Weighted Consensus Engine**: Logic-driven scoring with adaptive weights that "learn" from past trade accuracy.
-*   **📈 OpenClaw Integration**: Full support for OpenClaw skills and Heartbeat, enabling automated morning watchlist scans.
+# TradeMind AI 🧠📈
+### Samsung PRISM | OpenClaw Hackathon | Clash of the Claws
+**Team**: RVCE_TradeMind | **Theme**: Productivity Platforms | **Deadline**: 8th May 2026
 
 ---
 
-## 🏗 Architecture & Methodology
+## What Is TradeMind?
 
-TradeMind operates on a **Sequential Agent Pipeline**:
-
-1.  **Data Ingestion**: Scrapers and APIs pull live news, prices, and financial statements.
-2.  **Specialist Analysis**:
-    *   **Sentiment**: FinBERT processes news headlines for market mood.
-    *   **Technical**: Math-driven RSI, MACD, and EMA cross-over analysis.
-    *   **Fundamental**: Balance sheet health and valuation check.
-    *   **Risk**: Computes position sizing and issues vetoes on extreme volatility.
-3.  **Consensus Core**: Signals are aggregated using a weighted voting system. A trade is only authorized if the **Confidence Score exceeds 0.72**.
-4.  **Audit & Memory**: Every decision is logged to `internal_memory/` to improve future weight distribution.
+TradeMind is a multi-agent autonomous financial decision system built natively on
+the OpenClaw framework. Five specialized AI agents analyze a stock from different
+angles — fundamentals, technicals, sentiment, risk, and execution readiness — then
+vote using a weighted consensus mechanism. A trade only executes when combined
+confidence exceeds 72%. All trading is paper-only (simulated money, zero risk).
 
 ---
 
-## 🛠 Setup & Installation
+## OpenClaw Integration Architecture
 
-### 1. Prerequisites
-*   Python 3.9+
-*   [Ollama](https://ollama.com/) (installed and running)
-*   [OpenClaw CLI](https://openclaw.ai/)
+TradeMind is a native OpenClaw agent, not a Python script with an LLM bolted on.
 
-### 2. Install Dependencies
-```bash
-cd "claude  trademind"
-pip install -r requirements.txt
-pip install beautifulsoup4 feedparser lxml
+```
+OpenClaw Framework
+─────────────────────────────────────────────────────────
+SOUL.md      ──► Pi Engine (phi3:mini via Ollama)
+HEARTBEAT.md ──► Background Daemon (morning scan, resets)
+                        │
+         ┌──────────────┼──────────────────┐
+         ▼              ▼                  ▼
+  Skill Execution Layer (TypeScript)
+  fundamental.skill.md   technical.skill.md
+  sentiment.skill.md     risk.skill.md
+  consensus.skill.md     execution.skill.md
+         │
+         └──── subprocess ────────────────────────────┐
+                                                      │
+              openclaw_bridge.py (Python)             │
+              --mode full|fundamental|technical|      │
+                      sentiment|risk|execution|       │
+                      heartbeat                       │
+                    │                                 │
+         ┌──────────┼──────────┐                     │
+         ▼          ▼          ▼                     │
+   Fundamental  Technical  Sentiment ← (parallel)    │
+   yfinance     pandas-ta  ProsusAI/finbert           │
+         │          │          │                     │
+         └──────────┼──────────┘                     │
+                    ▼                                │
+             Risk Agent  Execution Agent             │
+             VaR+Veto    Alpaca Paper API            │
+                    ▼                                │
+           Consensus Engine                         │
+           Weighted Voting (YAML weights)            │
+           Threshold: 0.72                          │
+                    │                                │
+         ┌──────────┴──────────┐                    │
+         ▼                     ▼                    │
+    memory/               logs/audit.jsonl          │
+    adaptive_weights.yaml                           │
+    {ticker}/{year}/Q{n}/manifest.md ───────────────┘
 ```
 
-### 3. Configure AI Models
+### What Makes This Novel
+
+1. **SOUL.md as behavioral contract** — TradeMind's risk-first personality is enforced
+   at the Pi Engine level. The LLM cannot override it through prompt injection.
+
+2. **HEARTBEAT.md for proactive intelligence** — TradeMind scans the watchlist every
+   morning autonomously — no user prompt needed. Pure agent behavior.
+
+3. **Skill.md files as API contracts** — Each agent is a documented, discoverable
+   skill. TypeScript skill layer and Python agents are cleanly separated.
+
+4. **YAML memory for inspectability** — Weights, watchlists, trade counts are plain
+   YAML. A human can read and edit system state without running any code.
+   This is OpenClaw's core design philosophy.
+
+5. **openclaw_bridge.py as the seam** — One Python file is the entire integration
+   point. Easy to test, easy to debug, clean separation of concerns.
+
+6. **Adaptive weights** — Agent voting power evolves based on historical accuracy,
+   stored in `memory/adaptive_weights.yaml` — readable by OpenClaw at any time.
+
+---
+
+## Project Structure
+
+```
+trademind/
+├── SOUL.md                     OpenClaw personality + behavioral rules
+├── HEARTBEAT.md                Proactive daemon task definitions
+├── openclaw_bridge.py          OpenClaw <-> Python integration bridge
+├── requirements.txt            Python dependencies
+├── ai_disclosure.md            Samsung PRISM AI disclosure
+│
+├── skills/                     OpenClaw Skill definitions
+│   ├── fundamental.skill.md
+│   ├── technical.skill.md
+│   ├── sentiment.skill.md
+│   ├── risk.skill.md
+│   ├── consensus.skill.md
+│   └── execution.skill.md
+│
+├── agents/                     Python agent implementations
+│   ├── ollama_client.py        phi3:mini via Ollama (JSON mode)
+│   ├── fundamental_agent.py    yfinance: P/E, FCF, ROE, debt
+│   ├── technical_agent.py      pandas-ta: RSI, MACD, BB, EMA
+│   ├── sentiment_agent.py      ProsusAI/finbert + Yahoo news
+│   ├── risk_agent.py           VaR, volatility, hard veto
+│   └── execution_agent.py      Alpaca paper trading
+│
+├── consensus/
+│   └── engine.py               Weighted voting + YAML weight I/O
+│
+├── memory/                     OpenClaw plain-text memory
+│   ├── adaptive_weights.yaml   Live agent weights (editable)
+│   ├── watchlist.yaml          Morning scan tickers (editable)
+│   ├── trade_counter.yaml      Daily trade tracking
+│   ├── audit.jsonl             Full decision log
+│   └── {ticker}/{year}/Q{n}/
+│       ├── decision_*.json     Full decision records
+│       └── manifest.md         OpenClaw reads this first
+│
+├── logs/audit.py               Audit logger
+├── config/settings.py          Central config from .env
+└── tests/test_agents.py        Unit tests
+```
+
+---
+
+## Setup Instructions
+
+### Step 1 — Install OpenClaw
+
 ```bash
+curl -fsSL https://openclaw.ai/install.sh | bash
+# Requires Node.js >= 22
+openclaw onboard --install-daemon
+```
+
+### Step 2 — Install Ollama and pull phi3:mini
+
+```bash
+# macOS
+brew install ollama
+# Linux
+curl -fsSL https://ollama.com/install.sh | sh
+
 ollama pull phi3:mini
 ```
 
-### 4. Set Environment Variables
-Copy `.env` and add your Alpaca keys for paper trading (optional):
+### Step 3 — Install Python dependencies
+
 ```bash
-ALPACA_API_KEY=your_key
-ALPACA_SECRET_KEY=your_secret
+pip install -r requirements.txt
 ```
 
----
+### Step 4 — Configure API keys
 
-## 💻 Usage
-
-### Standalone CLI
-Run a direct analysis from your terminal:
 ```bash
-# Analyze Apple for an $8,000 position
-python main.py AAPL 8000
-
-# View recent decision audit log
-python main.py --audit
-
-# Interactive mode
-python main.py
+cp .env.example .env
+# Edit .env with your keys:
+# ALPACA_API_KEY=...    (free paper trading at alpaca.markets)
+# ALPACA_SECRET_KEY=...
+# NEWS_API_KEY=...      (optional, free at newsapi.org)
 ```
 
-### Via OpenClaw Dashboard
-Simply ask the OpenClaw agent:
-> *"Run a full analysis on NVDA for $5000"*
+### Step 5 — Start Ollama server
+
+```bash
+# Keep this terminal open
+ollama serve
+```
+
+### Step 6 — Run with OpenClaw
+
+```bash
+openclaw add-agent --soul SOUL.md --heartbeat HEARTBEAT.md --skills skills/
+openclaw start
+
+openclaw ask "Should I buy AAPL with $5000?"
+openclaw ask "Full analysis on NVDA with $3000"
+openclaw ask "Technical picture for TSLA?"
+```
+
+### Step 7 — Run tests
+
+```bash
+python tests/test_agents.py
+```
 
 ---
 
-## 📁 Project Structure
+## Safety Features
 
-```text
-├── agents/              # The AI "Specialists" (Sentiment, Risk, etc.)
-├── consensus/           # The weighted voting engine
-├── internal_memory/     # Long-term history and adaptive weights
-├── scrapers/            # Real-time multi-source news scrapers
-├── logs/                # Audit trails and decision logs
-├── main.py              # CLI Entry point
-└── openclaw_bridge.py   # Gateway to OpenClaw Skills
-```
-
----
-
-## ⚠️ Disclaimer
-TradeMind AI is for **educational and research purposes only**. It does not constitute financial advice. Always use "Simulation Mode" or Alpaca "Paper Trading" before considering live deployment.
+| Feature | Detail |
+|---------|--------|
+| Paper trading only | No real money, ever |
+| Confidence threshold | 72% weighted consensus required |
+| Risk agent veto | Absolute override — unconditional |
+| Daily trade limit | 2 trades max (YAML counter) |
+| Max trade size | $10,000 per order |
+| Max portfolio per stock | 5% |
+| Full audit trail | Every decision in audit.jsonl |
+| Plain-text memory | All state readable without code |
