@@ -11,3 +11,5 @@ build/
 .openclaw/
 *.log
 *.jsonl
+venv/
+claude  trademind/venv/
