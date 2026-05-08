@@ -1,0 +1,32 @@
+# TradeMind Adaptive Agent Weights
+# ─────────────────────────────────────────────────────────────
+# These weights are used by the consensus engine for weighted voting.
+# They evolve over time based on each agent's historical accuracy.
+# Must always sum to 1.0 (engine normalizes automatically if not).
+#
+# To manually update after a trade outcome:
+#   python openclaw_bridge.py --update-weights --agent fundamental --correct true
+#
+# Learning rate: 0.02 per outcome | Min: 0.05 | Max: 0.50
+# Last updated: on initialization
+# ─────────────────────────────────────────────────────────────
+
+weights:
+  fundamental: 0.20
+  technical:   0.20
+  sentiment:   0.25
+  risk:        0.25
+  execution:   0.10
+
+metadata:
+  total_decisions: 0
+  last_updated: null
+  version: "1.0"
+
+history: []
+# Each entry after weight update:
+# - timestamp: "2026-05-03T10:00:00"
+#   agent: fundamental
+#   was_correct: true
+#   old_weight: 0.20
+#   new_weight: 0.22

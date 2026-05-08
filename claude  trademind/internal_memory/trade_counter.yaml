@@ -1,0 +1,10 @@
+# TradeMind Daily Trade Counter
+# ─────────────────────────────────────────────────────────────
+# Tracks trades placed today. Reset daily by HEARTBEAT daemon.
+# Max 2 trades per day enforced by execution_agent.py
+# ─────────────────────────────────────────────────────────────
+
+date: null
+count: 0
+max_allowed: 2
+trades: []

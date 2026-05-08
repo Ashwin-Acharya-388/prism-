@@ -1,0 +1,33 @@
+# TradeMind Watchlist
+# ─────────────────────────────────────────────────────────────
+# Tickers scanned every morning by HEARTBEAT proactive daemon.
+# Edit this file to add/remove tickers — no code changes needed.
+# OpenClaw reads this file directly before each morning scan.
+# ─────────────────────────────────────────────────────────────
+
+watchlist:
+  - ticker: AAPL
+    name: Apple Inc.
+    default_amount: 2000
+    enabled: true
+
+  - ticker: TSLA
+    name: Tesla Inc.
+    default_amount: 1500
+    enabled: true
+
+  - ticker: NVDA
+    name: NVIDIA Corporation
+    default_amount: 2000
+    enabled: true
+
+  - ticker: SPY
+    name: SPDR S&P 500 ETF
+    default_amount: 3000
+    enabled: true
+
+settings:
+  portfolio_value: 100000
+  scan_time_ist: "09:35"
+  alert_on_execute: true
+  log_all_holds: true
